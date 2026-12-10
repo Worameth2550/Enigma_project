@@ -300,7 +300,43 @@ class BombeSimulator:
         # ValueError. Reject > max_pairs nontrivial swaps.
         # Return partial mapping, pair list, fixed letters, and counts of
         # checked / unresolved menu edges (see instructor specification).
-        raise NotImplementedError('TODO 5: BombeSimulator.propagate')
+        t_letter = normalize(test_letter)
+        g_partner = normalize(guessed_partner)
+        if len(t_letter) != 1 or len(g_partner) != 1:
+            raise ValueError('test_letter and guessed_partner must be single A-Z letters')
+        last_index = max(idx for idx, _, _ in menu.edges)
+        tables = _core_tables(order, positions, last_index)
+
+        mapping = {}
+        _assign(mapping, t_letter, g_partner)
+        if _pair_count(mapping) > max_pairs:
+            raise ValueError('Exceeded max_pairs')
+
+        change = True
+        while change:
+            change = False
+            for idx, p_let, c_let in menu.edges:
+                table = tables[idx]
+                if p_let in mapping:
+                    s_p = ord(mapping[p_let]) - 65
+                    s_c = chr(table[s_p] + 65)
+                    if _assign(mapping, c_let, s_c):
+                        change = True
+                if c_let in mapping:
+                    s_c = ord(mapping[c_let]) - 65
+                    s_p = chr(table[s_c] + 65)
+                    if _assign(mapping, p_let, s_p):
+                        change = True
+                if _pair_count(mapping) > max_pairs:
+                    raise ValueError('Exceeded max_pairs')
+
+        checked_edge = 0    
+
+
+        
+
+
+
 
     def run_menu(self, menu: CribMenu, order: tuple[str, str, str],
                  positions_to_try, test_letter: str | None = None,
