@@ -252,7 +252,20 @@ class BombeSimulator:
                         if r1 != r2 and r1 != r3 and r2 != r3:
                             candidate_order.append((r1,r2,r3))
         else:
-            
+            for o in orders:
+                candidate_order.append(tuple(o))
+
+        candidate_position = []
+        if positions is None:
+            for c1 in ALPHABET:
+                for c2 in ALPHABET:
+                    for c3 in ALPHABET:
+                        candidate_position.append(c1 + c2 + c3)
+        else:
+            for p in positions:
+                candidate_position.append(normalize(p))
+
+        
 
     def propagate(self, menu: CribMenu, order: tuple[str, str, str], positions: str,
                   test_letter: str, guessed_partner: str, max_pairs: int = 10) -> dict:
