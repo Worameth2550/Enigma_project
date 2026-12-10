@@ -401,7 +401,20 @@ class CandidateChecker:
         # TODO 7: Build a fresh completed Phase 1 machine with ALL proposed
         # plugboard pairs, decrypt the ciphertext, and check its crib slice.
         # Return a dict matching the documented instructor interface.
-        raise NotImplementedError('TODO 7: CandidateChecker.check')
+        norm_pair = tuple(pairs)
+        machine = make_machine(order=order, positions=positions, pairs=norm_pair)
+        plain_txt = machine.process_text(self._ciphertext)
+        offset = self.menu.offset
+        crib = self.menu.crib
+        matches_crib = (plain_txt[offset:offset + len(crib)] == crib)
+        return{
+            'order':tuple(order),
+            'position':normalize(positions),
+            'offset':offset,
+            'pairs':norm_pair,
+            'matches': matches_crib,
+            'plaintext':plain_txt,
+        }
 
 
 def main():
