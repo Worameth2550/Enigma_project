@@ -68,7 +68,7 @@ def crib_alignments(ciphertext: str, crib: str) -> list[int]:
                 break
         if is_valid:
             valid_offsets.append(offset)
-        return(valid_offsets)
+    return valid_offsets 
 
 
 class CribMenu:
@@ -112,12 +112,12 @@ class CribMenu:
         for i, p, c, in self._edges:
             counts[p] += 1
             counts[c] += 1
-        return dict(sorted(counts.items))
+        return dict(sorted(counts.items()))
     
     def suggested_test_letter(self) -> str:
         """Choose a frequently occurring letter in the menu (ties alphabetical)."""
         # TODO 2: Prefer the highest-degree letter; alphabetically on ties.
-        deg = self.degrees
+        deg = self.degrees()
         if not deg:
             raise ValueError ("Menu has no edges")
         return min(deg.keys(), key=lambda ch:(-deg[ch], ch))
@@ -151,8 +151,8 @@ def _core_tables(order: tuple[str, str, str], positions: str, last_index: int) -
 
     tables = []
     for i in range(last_index + 1):
-        mid_at_notch = middle.at_notch()
-        right_at_notch = right.at_notch()
+        mid_at_notch = middle.at_notch
+        right_at_notch = right.at_notch
         if mid_at_notch:
             left.advance()
             middle.advance()
@@ -163,12 +163,12 @@ def _core_tables(order: tuple[str, str, str], positions: str, last_index: int) -
         table = []
         for i in range(26):
             sig = right.forward(i)
-            sig = middle.forward(i)
-            sig = left.forward(i)
-            sig = reflector.reflect(i)
-            sig = left.forward(i)
-            sig = middle.forward(i)
-            sig = right.forward(i)
+            sig = middle.forward(sig)
+            sig = left.forward(sig)
+            sig = reflector.reflect(sig)
+            sig = left.backward(sig)
+            sig = middle.backward(sig)
+            sig = right.backward(sig)
             table.append(sig)
         tables.append(tuple(table))
 
@@ -407,13 +407,13 @@ class CandidateChecker:
         offset = self.menu.offset
         crib = self.menu.crib
         matches_crib = (plain_txt[offset:offset + len(crib)] == crib)
-        return{
-            'order':tuple(order),
-            'position':normalize(positions),
-            'offset':offset,
-            'pairs':norm_pair,
-            'matches': matches_crib,
-            'plaintext':plain_txt,
+        return {
+            'order': tuple(order),
+            'positions': normalize(positions),
+            'offset': offset,
+            'pairs': norm_pair,
+            'matches_crib': matches_crib,
+            'plaintext': plain_txt,
         }
 
 
