@@ -365,7 +365,26 @@ class BombeSimulator:
         # TODO 6: For each candidate starting window and each hypothesized
         # partner, call propagate(). Discard contradictions and report all
         # surviving partial hypotheses. Never claim they are complete keys.
-        raise NotImplementedError('TODO 6: BombeSimulator.run_menu')
+        chosen_test = menu.suggested_test_letter() if test_letter is None else normalize(test_letter)
+        norm_partners = normalize(partners)
+        stops: list[dict] = []
+
+        for windows in positions_to_try:
+            for partner in norm_partners:
+                try:
+                    stop = self.propagate(
+                        menu=menu,
+                        order=order,
+                        positions=windows,
+                        test_letter=chosen_test,
+                        guessed_partner=partner,
+                        max_pairs=max_pairs,
+                    )
+                    stops.append(stop)
+                except ValueError:
+                    continue
+
+        return stops
 
 
 class CandidateChecker:
