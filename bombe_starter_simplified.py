@@ -138,11 +138,41 @@ def _core_tables(order: tuple[str, str, str], positions: str, last_index: int) -
     # Return a list of length last_index+1, each a tuple of 26 indices.
     if len(order) != 3 or len(set(order)) != 3:
         raise ValueError('Rotor order must contain 3 distinct rotors')
-    norm_pose = normalize(positions)
-    if len(norm_pose) != 3:
+    norm_pos = normalize(positions)
+    if len(norm_pos) != 3:
         raise ValueError("Letter must be 3")
     if last_index < 0:
         raise ValueError("last digit must be positive")
+
+    left = Rotor(order[0], *ROTOR_SPECS[order[0]], position=norm_pos[0])
+    middle = Rotor(order[1], *ROTOR_SPECS[order[1]], position=norm_pos[1])
+    right = Rotor(order[2], *ROTOR_SPECS[order[2]], position=norm_pos[2])
+    reflector = Reflector(REFLECTOR_B)
+
+    tables = []
+    for i in range(last_index + 1):
+        mid_at_notch = middle.at_notch()
+        right_at_notch = right.at_notch()
+        if mid_at_notch:
+            left.advance()
+            middle.advance()
+        elif right_at_notch:
+            middle.advance()
+        right.advance()
+
+        table = []
+        for i in range(26):
+            sig = right.forward(i)
+            sig = middle.forward(i)
+            sig = left.forward(i)
+            sig = reflector.reflect(i)
+            sig = left.forward(i)
+            sig = middle.forward(i)
+            sig = right.forward(i)
+            table.append(sig)
+        tables.append(tuple(table))
+
+    return tables
 
 def _assign(mapping: dict[str, str], a: str, b: str) -> bool:
     """Try to extend an involution with a <-> b; raise on contradiction."""
