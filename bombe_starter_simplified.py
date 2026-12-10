@@ -117,7 +117,10 @@ class CribMenu:
     def suggested_test_letter(self) -> str:
         """Choose a frequently occurring letter in the menu (ties alphabetical)."""
         # TODO 2: Prefer the highest-degree letter; alphabetically on ties.
-        raise NotImplementedError('TODO 2: suggested_test_letter')
+        deg = self.degrees
+        if not deg:
+            raise ValueError ("Menu has no edges")
+        return min(deg.keys(), key=lambda ch:(-deg[ch], ch))
 
 
 def _core_tables(order: tuple[str, str, str], positions: str, last_index: int) -> list[tuple[int, ...]]:
