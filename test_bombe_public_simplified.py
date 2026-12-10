@@ -80,6 +80,45 @@ class TestBombePublic(unittest.TestCase):
         wrong = checker.check(ORDER, 'AAA', ())
         self.assertFalse(wrong['matches_crib'])
 
+    def test_09_invalid_crib_handling(self):
+        # Empty / non-alphabetic crib raises ValueError
+        with self.assertRaises(ValueError):
+            crib_alignments('ABCDEF', '1234!')
+        with self.assertRaises(ValueError):
+            BombeSimulator('ABCDEF', '---')
+        # Crib longer than ciphertext yields no valid alignments
+        self.assertEqual(crib_alignments('ABC', 'ABCDEF'), [])
+        # Constructing CribMenu with colliding offset raises ValueError
+        with self.assertRaises(ValueError):
+            CribMenu('QAXD', 'AB', 1)
+
+    def test_10_plugboard_contradiction_and_max_pairs(self):
+        attack = BombeSimulator(PUBLIC_CIPHERTEXT, PUBLIC_CRIB)
+        menu = attack.menu(0)
+        # Wrong window 'AAA' causes an immediate contradiction for valid pair C<->M
+        with self.assertRaises(ValueError):
+            attack.propagate(menu, ORDER, 'AAA', 'C', 'M')
+        # Setting max_pairs=2 rejects a valid solution that requires 3 pairs
+        with self.assertRaises(ValueError):
+            attack.propagate(menu, ORDER, 'ABC', 'C', 'M', max_pairs=2)
+
+    def test_11_nonunique_candidates_and_false_positive_stop(self):
+        # Short 2-letter crib across all 17,576 positions yields multiple candidates
+        ciphertext = make_machine(positions='ABC').process_text('HELLOWORLD')
+        attack = BombeSimulator(ciphertext, 'HE')
+        matches = attack.search_no_plugboard(orders=[ORDER], offsets=[0])
+        self.assertIn((ORDER, 'ABC', 0), matches)
+        self.assertGreater(len(matches), 1)
+
+        # Partial stop on a 1-edge menu leaves remaining text wrong (false positive)
+        partial_attack = BombeSimulator(PUBLIC_CIPHERTEXT, 'C')
+        stops = partial_attack.run_menu(partial_attack.menu(0), ORDER, ['AAA'], partners='Z')
+        self.assertEqual(len(stops), 1)
+        checker = CandidateChecker(PUBLIC_CIPHERTEXT, 'C', 0)
+        res = checker.check(ORDER, 'AAA', stops[0]['pairs'])
+        self.assertTrue(res['matches_crib'])
+        self.assertNotEqual(res['plaintext'], PUBLIC_PLAINTEXT)
+
 
 if __name__=='__main__':
     unittest.main()
