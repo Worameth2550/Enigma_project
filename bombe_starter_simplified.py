@@ -265,6 +265,20 @@ class BombeSimulator:
             for p in positions:
                 candidate_position.append(normalize(p))
 
+        crib_len = len(self._crib)
+        matches = []
+
+        for order in candidate_order:
+            for windows in candidate_position :
+                for offset in candidate_offset:
+                    machine = make_machine(order=order, positions=windows, pairs=())
+                    text_to_decode = self._ciphertext[:offset + crib_len]
+                    decoded_prefix = machine.process_text(text_to_decode)
+                    decoded_crib_part = decoded_prefix[offset:]
+                    if decoded_crib_part == self._crib:
+                        matches.append((order, windows, offset))
+        return matches
+
         
 
     def propagate(self, menu: CribMenu, order: tuple[str, str, str], positions: str,
