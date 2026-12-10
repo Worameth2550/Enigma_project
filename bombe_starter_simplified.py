@@ -331,13 +331,29 @@ class BombeSimulator:
                     raise ValueError('Exceeded max_pairs')
 
         checked_edge = 0    
+        for idx, p_let, c_let in menu.edges:
+            if p_let in mapping and c_let in mapping:
+                table = tables[idx]
+                s_p = ord(mapping[p_let]) - 65
+                expected_c = chr(table[s_p] + 65)
+                if mapping[c_let] != expected_c:
+                    raise ValueError('Contradictory edge constraint')
+                checked_edge += 1
 
-
-        
-
-
-
-
+        pairs = tuple(sorted(f'{a}{b}' for a, b in mapping.items() if a < b))
+        fixed = tuple(sorted(a for a, b in mapping.items() if a == b))
+        return {
+            'order': tuple(order),
+            'positions': normalize(positions),
+            'test_letter': t_letter,
+            'guessed_partner': g_partner,
+            'mapping': dict(sorted(mapping.items())),
+            'pairs': pairs,
+            'fixed': fixed,
+            'checked_edges': checked_edge,
+            'unresolved_edges': len(menu.edges) - checked_edge,
+        }
+    
     def run_menu(self, menu: CribMenu, order: tuple[str, str, str],
                  positions_to_try, test_letter: str | None = None,
                  partners: str = ALPHABET, max_pairs: int = 10) -> list[dict]:
